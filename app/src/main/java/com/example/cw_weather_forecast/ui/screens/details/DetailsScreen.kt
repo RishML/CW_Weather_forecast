@@ -9,7 +9,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,9 +16,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.cw_weather_forecast.R
 
 @Composable
 fun DetailsScreen(
@@ -38,22 +39,23 @@ fun DetailsScreen(
     when (uiState) {
         is DetailsUiState.Loading -> {
             Text(
-                text = "Loading...",
+                text = stringResource(R.string.loading),
                 modifier = Modifier.padding(16.dp)
             )
         }
 
         is DetailsUiState.Empty -> {
             Text(
-                text = "No forecast data",
+                text = stringResource(R.string.no_forecast_data),
                 modifier = Modifier.padding(16.dp)
             )
         }
 
         is DetailsUiState.Error -> {
-            val message = (uiState as DetailsUiState.Error).message
+            val error = (uiState as DetailsUiState.Error).error
+
             Text(
-                text = "Error: $message",
+                text = stringResource(mapDetailsErrorToText(error)),
                 modifier = Modifier.padding(16.dp)
             )
         }
@@ -86,7 +88,7 @@ fun DetailsScreen(
                         )
 
                         Button(onClick = onBack) {
-                            Text("Back")
+                            Text(stringResource(R.string.back))
                         }
                     }
                 }
@@ -97,7 +99,7 @@ fun DetailsScreen(
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {
                         Text(
-                            text = "Hourly forecast",
+                            text = stringResource(R.string.hourly_forecast),
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.padding(16.dp)
                         )
@@ -117,11 +119,23 @@ fun DetailsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(weather.time.substringAfter("T"))
-                            Text("${weather.temperature}°C")
+
+                            Text(
+                                text = stringResource(
+                                    R.string.temperature_celsius,
+                                    weather.temperature
+                                )
+                            )
                         }
                     }
                 }
             }
         }
+    }
+}
+
+private fun mapDetailsErrorToText(error: DetailsError): Int {
+    return when (error) {
+        DetailsError.WEATHER_LOAD_FAILED -> R.string.forecast_load_failed
     }
 }

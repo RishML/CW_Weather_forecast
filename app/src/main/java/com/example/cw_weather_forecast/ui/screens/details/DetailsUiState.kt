@@ -4,15 +4,15 @@ import com.example.cw_weather_forecast.domain.model.Weather
 
 sealed interface DetailsUiState {
 
-    object Loading : DetailsUiState
+    data object Loading : DetailsUiState
 
     data class Success(
         val forecast: List<Weather>
     ) : DetailsUiState
 
     data class Error(
-        val message: String
+        val error: DetailsError
     ) : DetailsUiState
 
-    object Empty : DetailsUiState
+    data object Empty : DetailsUiState
 }

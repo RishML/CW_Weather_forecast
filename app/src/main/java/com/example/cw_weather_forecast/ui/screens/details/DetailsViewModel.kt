@@ -38,7 +38,7 @@ class DetailsViewModel : ViewModel() {
                 }
             } catch (e: Exception) {
                 Log.e("DetailsViewModel", "Failed to load forecast", e)
-                _uiState.value = DetailsUiState.Error("Failed to load forecast")
+                _uiState.value = DetailsUiState.Error(DetailsError.WEATHER_LOAD_FAILED)
             }
         }
     }

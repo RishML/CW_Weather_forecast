@@ -47,10 +47,10 @@ class CityListViewModel(
                     cityRepository.saveCity(city)
                     loadCitiesWithWeather()
                 } else {
-                    _uiState.value = CityListUiState.Error("City not found")
+                    _uiState.value = CityListUiState.Error(CityListError.CITY_NOT_FOUND)
                 }
             } catch (e: Exception) {
-                _uiState.value = CityListUiState.Error("Request failed")
+                _uiState.value = CityListUiState.Error(CityListError.REQUEST_FAILED)
             }
         }
     }
@@ -109,7 +109,7 @@ class CityListViewModel(
 
             _uiState.value = CityListUiState.Success(result)
         } catch (e: Exception) {
-            _uiState.value = CityListUiState.Error("No internet connection or failed to load weather")
+            _uiState.value = CityListUiState.Error(CityListError.WEATHER_LOAD_FAILED)
         }
     }
 }

@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,12 +20,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
+import com.example.cw_weather_forecast.R
+import com.example.cw_weather_forecast.ui.components.LanguageSwitcher
+import android.app.Activity
+import androidx.compose.ui.platform.LocalContext
+import com.example.cw_weather_forecast.data.local.LanguageManager
 
 @Composable
 fun CityListScreen(
@@ -35,6 +41,10 @@ fun CityListScreen(
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    val context = LocalContext.current
+    val currentLang = LanguageManager.getSavedLanguage(context)
+
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -46,34 +56,54 @@ fun CityListScreen(
             onValueChange = { cityName = it },
             modifier = Modifier.fillMaxWidth(),
             label = {
-                Text("City name")
+                Text(stringResource(R.string.city_name))
             }
         )
 
-        Button(
-            onClick = {
-                if (cityName.isNotBlank()) {
-                    viewModel.addCity(cityName.trim())
-                    cityName = ""
-                }
-            }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("Add city")
+            Button(
+                modifier = Modifier.weight(1f),
+                onClick = {
+                    if (cityName.isNotBlank()) {
+                        viewModel.addCity(cityName.trim())
+                        cityName = ""
+                    }
+                }
+            ) {
+                Text(stringResource(R.string.add_city))
+            }
+
+            Button(
+                onClick = {
+                    LanguageManager.toggleLanguage(context)
+                    (context as? Activity)?.recreate()
+                }
+            ) {
+                Text(
+                    if (currentLang == "ru") {
+                        "EN"
+                    } else {
+                        "RU"
+                    }
+                )
+            }
         }
 
         when (uiState) {
-
             is CityListUiState.Loading -> {
-                Text("Loading...")
+                Text(stringResource(R.string.loading))
             }
 
             is CityListUiState.Empty -> {
-                Text("No cities yet")
+                Text(stringResource(R.string.no_cities_yet))
             }
 
             is CityListUiState.Error -> {
-                val message = (uiState as CityListUiState.Error).message
-                Text("Error: $message")
+                val error = (uiState as CityListUiState.Error).error
+                Text(stringResource(mapCityListErrorToText(error)))
             }
 
             is CityListUiState.Success -> {
@@ -98,8 +128,10 @@ fun CityListScreen(
                                 )
 
                                 Text(
-                                    text = "${cityWeather.temperature}°C",
-                                    style = MaterialTheme.typography.bodyLarge
+                                    text = stringResource(
+                                        R.string.temperature_celsius,
+                                        cityWeather.temperature
+                                    )
                                 )
 
                                 Row(
@@ -115,7 +147,7 @@ fun CityListScreen(
                                             )
                                         }
                                     ) {
-                                        Text("Details")
+                                        Text(stringResource(R.string.details))
                                     }
 
                                     Button(
@@ -123,7 +155,7 @@ fun CityListScreen(
                                             viewModel.deleteCity(cityWeather.city.name)
                                         }
                                     ) {
-                                        Text("Delete")
+                                        Text(stringResource(R.string.delete))
                                     }
                                 }
                             }
@@ -132,5 +164,13 @@ fun CityListScreen(
                 }
             }
         }
+    }
+}
+
+private fun mapCityListErrorToText(error: CityListError): Int {
+    return when (error) {
+        CityListError.CITY_NOT_FOUND -> R.string.city_not_found
+        CityListError.REQUEST_FAILED -> R.string.request_failed
+        CityListError.WEATHER_LOAD_FAILED -> R.string.weather_load_failed
     }
 }

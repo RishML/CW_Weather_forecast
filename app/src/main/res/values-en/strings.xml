@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">Weather Forecast</string>
+
+    <string name="city_name">City name</string>
+    <string name="add_city">Add city</string>
+    <string name="details">Details</string>
+    <string name="delete">Delete</string>
+    <string name="back">Back</string>
+    <string name="hourly_forecast">Hourly forecast</string>
+
+    <string name="loading">Loading...</string>
+    <string name="no_cities_yet">No cities yet</string>
+    <string name="no_forecast_data">No forecast data</string>
+
+    <string name="city_not_found">City not found</string>
+    <string name="request_failed">Request failed</string>
+    <string name="weather_load_failed">No internet connection or failed to load weather</string>
+    <string name="forecast_load_failed">Failed to load forecast</string>
+
+    <string name="error_prefix">Error: %1$s</string>
+    <string name="temperature_celsius">%1$.1f°C</string>
+</resources>

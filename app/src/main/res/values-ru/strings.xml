@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">Прогноз погоды</string>
+
+    <string name="city_name">Название города</string>
+    <string name="add_city">Добавить город</string>
+    <string name="details">Подробнее</string>
+    <string name="delete">Удалить</string>
+    <string name="back">Назад</string>
+    <string name="hourly_forecast">Почасовой прогноз</string>
+
+    <string name="loading">Загрузка...</string>
+    <string name="no_cities_yet">Города пока не добавлены</string>
+    <string name="no_forecast_data">Нет данных прогноза</string>
+
+    <string name="city_not_found">Город не найден</string>
+    <string name="request_failed">Ошибка запроса</string>
+    <string name="weather_load_failed">Нет интернета или не удалось загрузить погоду</string>
+    <string name="forecast_load_failed">Не удалось загрузить прогноз</string>
+
+    <string name="error_prefix">Ошибка: %1$s</string>
+    <string name="temperature_celsius">%1$.1f°C</string>
+</resources>
