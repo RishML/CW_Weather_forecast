@@ -30,7 +30,7 @@ fun CityListScreen(
         mutableStateOf("")
     }
 
-    val cities by viewModel.cities.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Column(
         modifier = Modifier
@@ -62,22 +62,43 @@ fun CityListScreen(
             Text("Open details")
         }
 
-        LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(cities) { cityWeather ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text("${cityWeather.city.name}: ${cityWeather.temperature}°C")
+        when (uiState) {
 
-                    Button(
-                        onClick = {
-                            viewModel.deleteCity(cityWeather.city.name)
+            is CityListUiState.Loading -> {
+                Text("Loading...")
+            }
+
+            is CityListUiState.Empty -> {
+                Text("No cities yet")
+            }
+
+            is CityListUiState.Error -> {
+                val message = (uiState as CityListUiState.Error).message
+                Text("Error: $message")
+            }
+
+            is CityListUiState.Success -> {
+                val cities = (uiState as CityListUiState.Success).cities
+
+                LazyColumn (
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(cities) { cityWeather ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("${cityWeather.city.name}: ${cityWeather.temperature}°C")
+
+                            Button(
+                                onClick = {
+                                    viewModel.deleteCity(cityWeather.city.name)
+                                }
+                            ) {
+                                Text("Delete")
+                            }
                         }
-                    ) {
-                        Text("Delete")
                     }
                 }
             }

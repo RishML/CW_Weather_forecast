@@ -32,8 +32,8 @@ class CityListViewModel(
         weatherApi = RetrofitFactory.createWeatherApi()
     )
 
-    private val _cities = MutableStateFlow<List<CityWeather>>(emptyList())
-    val cities: StateFlow<List<CityWeather>> = _cities
+    private val _uiState = MutableStateFlow<CityListUiState>(CityListUiState.Loading)
+    val uiState: StateFlow<CityListUiState> = _uiState
 
     init {
         loadSavedCities()
@@ -47,12 +47,12 @@ class CityListViewModel(
                 if (city != null) {
                     cityRepository.saveCity(city)
                     loadCitiesWithWeather()
+                } else {
+                    _uiState.value = CityListUiState.Error("City not found")
                 }
-            } catch (e: HttpException) {
-                Log.e("CityListViewModel", "Http error: ${e.code()}")
-                Log.e("CityListViewModel", "Error body: ${e.response()?.errorBody()?.string()}")
+
             } catch (e: Exception) {
-                Log.e("CityListViewModel", "Unexpected error", e)
+                _uiState.value = CityListUiState.Error("Request failed")
             }
         }
     }
@@ -79,25 +79,38 @@ class CityListViewModel(
     }
 
     private suspend fun loadCitiesWithWeather() {
-        val savedCities = cityRepository.getSavedCities()
-        val cityWeatherList = mutableListOf<CityWeather>()
+        _uiState.value = CityListUiState.Loading
 
-        for (city in savedCities) {
-            val forecast = weatherRepository.getForecast(
-                latitude = city.latitude,
-                longitude = city.longitude
-            )
+        try {
+            val savedCities = cityRepository.getSavedCities()
 
-            if (forecast.isNotEmpty()) {
-                cityWeatherList.add(
-                    CityWeather(
-                        city = city,
-                        temperature = forecast.first().temperature
-                    )
-                )
+            if (savedCities.isEmpty()) {
+                _uiState.value = CityListUiState.Empty
+                return
             }
-        }
 
-        _cities.value = cityWeatherList
+            val result = mutableListOf<CityWeather>()
+
+            for (city in savedCities) {
+                val forecast = weatherRepository.getForecast(
+                    latitude = city.latitude,
+                    longitude = city.longitude
+                )
+
+                if (forecast.isNotEmpty()) {
+                    result.add(
+                        CityWeather(
+                            city = city,
+                            temperature = forecast.first().temperature
+                        )
+                    )
+                }
+            }
+
+            _uiState.value = CityListUiState.Success(result)
+
+        } catch (e: Exception) {
+            _uiState.value = CityListUiState.Error("No internet connection or failed to load weather")
+        }
     }
 }
