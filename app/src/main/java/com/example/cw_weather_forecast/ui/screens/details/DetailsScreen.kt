@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.cw_weather_forecast.R
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.CircularProgressIndicator
 
 @Composable
 fun DetailsScreen(
@@ -38,26 +40,57 @@ fun DetailsScreen(
 
     when (uiState) {
         is DetailsUiState.Loading -> {
-            Text(
-                text = stringResource(R.string.loading),
-                modifier = Modifier.padding(16.dp)
-            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
         }
 
         is DetailsUiState.Empty -> {
-            Text(
-                text = stringResource(R.string.no_forecast_data),
-                modifier = Modifier.padding(16.dp)
-            )
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.no_forecast_data),
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
         }
 
         is DetailsUiState.Error -> {
             val error = (uiState as DetailsUiState.Error).error
 
-            Text(
-                text = stringResource(mapDetailsErrorToText(error)),
-                modifier = Modifier.padding(16.dp)
-            )
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(stringResource(mapDetailsErrorToText(error)))
+
+                    Button(
+                        onClick = {
+                            viewModel.retry(latitude, longitude)
+                        }
+                    ) {
+                        Text(stringResource(R.string.retry))
+                    }
+                }
+            }
         }
 
         is DetailsUiState.Success -> {

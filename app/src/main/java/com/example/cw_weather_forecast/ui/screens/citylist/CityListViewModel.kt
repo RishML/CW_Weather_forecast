@@ -76,6 +76,10 @@ class CityListViewModel(
         }
     }
 
+    fun retry() {
+        loadSavedCities()
+    }
+
     private suspend fun loadCitiesWithWeather() {
         _uiState.value = CityListUiState.Loading
 

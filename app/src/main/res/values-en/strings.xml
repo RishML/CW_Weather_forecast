@@ -19,4 +19,6 @@
 
     <string name="error_prefix">Error: %1$s</string>
     <string name="temperature_celsius">%1$.1f°C</string>
+
+    <string name="retry">Retry</string>
 </resources>

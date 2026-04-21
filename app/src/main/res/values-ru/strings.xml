@@ -19,4 +19,6 @@
 
     <string name="error_prefix">Ошибка: %1$s</string>
     <string name="temperature_celsius">%1$.1f°C</string>
+
+    <string name="retry">Повторить</string>
 </resources>

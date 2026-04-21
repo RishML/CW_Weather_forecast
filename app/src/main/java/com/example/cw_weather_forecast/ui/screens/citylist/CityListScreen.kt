@@ -25,10 +25,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.cw_weather_forecast.R
-import com.example.cw_weather_forecast.ui.components.LanguageSwitcher
 import android.app.Activity
 import androidx.compose.ui.platform.LocalContext
 import com.example.cw_weather_forecast.data.local.LanguageManager
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.Alignment
 
 @Composable
 fun CityListScreen(
@@ -94,16 +98,48 @@ fun CityListScreen(
 
         when (uiState) {
             is CityListUiState.Loading -> {
-                Text(stringResource(R.string.loading))
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
             }
 
             is CityListUiState.Empty -> {
-                Text(stringResource(R.string.no_cities_yet))
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.no_cities_yet),
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
             }
 
             is CityListUiState.Error -> {
                 val error = (uiState as CityListUiState.Error).error
-                Text(stringResource(mapCityListErrorToText(error)))
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(stringResource(mapCityListErrorToText(error)))
+
+                        Button(
+                            onClick = {
+                                viewModel.retry()
+                            }
+                        ) {
+                            Text(stringResource(R.string.retry))
+                        }
+                    }
+                }
             }
 
             is CityListUiState.Success -> {

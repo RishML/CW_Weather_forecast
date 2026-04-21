@@ -42,4 +42,11 @@ class DetailsViewModel : ViewModel() {
             }
         }
     }
+
+    fun retry(
+        latitude: Double,
+        longitude: Double
+    ) {
+        loadForecast(latitude, longitude)
+    }
 }
