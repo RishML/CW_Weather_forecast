@@ -11,6 +11,5 @@ interface CityApi {
     suspend fun getCitiesByName(
         @Header("X-Api-Key") apiKey: String,
         @Query("name") cityName: String,
-        @Query("limit") limit: Int = 1
-    ): List<CityDto>
+        ): List<CityDto>
 }
