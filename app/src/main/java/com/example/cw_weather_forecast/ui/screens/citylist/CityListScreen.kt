@@ -2,6 +2,7 @@ package com.example.cw_weather_forecast.ui.screens.citylist
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -65,7 +66,20 @@ fun CityListScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(cities) { cityWeather ->
-                Text("${cityWeather.city.name}: ${cityWeather.temperature}°C")
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("${cityWeather.city.name}: ${cityWeather.temperature}°C")
+
+                    Button(
+                        onClick = {
+                            viewModel.deleteCity(cityWeather.city.name)
+                        }
+                    ) {
+                        Text("Delete")
+                    }
+                }
             }
         }
     }

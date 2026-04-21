@@ -1,10 +1,12 @@
 package com.example.cw_weather_forecast.data.repository
 
+import com.example.cw_weather_forecast.data.local.dao.CityDao
 import com.example.cw_weather_forecast.data.remote.api.CityApi
 import com.example.cw_weather_forecast.domain.model.City
 
 class CityRepository(
     private val cityApi: CityApi,
+    private val cityDao: CityDao,
     private val apiKey: String
 ) {
 
@@ -19,5 +21,17 @@ class CityRepository(
         }
 
         return cities.first().toDomain()
+    }
+
+    suspend fun getSavedCities(): List<City> {
+        return cityDao.getAllCities().map { it.toDomain() }
+    }
+
+    suspend fun saveCity(city: City) {
+        cityDao.insertCity(city.toEntity())
+    }
+
+    suspend fun deleteCity(cityName: String) {
+        cityDao.deleteCityByName(cityName)
     }
 }
