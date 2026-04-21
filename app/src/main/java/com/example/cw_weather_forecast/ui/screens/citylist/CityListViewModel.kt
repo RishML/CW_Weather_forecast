@@ -9,12 +9,11 @@ import com.example.cw_weather_forecast.data.local.DatabaseFactory
 import com.example.cw_weather_forecast.data.remote.api.RetrofitFactory
 import com.example.cw_weather_forecast.data.repository.CityRepository
 import com.example.cw_weather_forecast.data.repository.WeatherRepository
-import com.example.cw_weather_forecast.domain.model.City
+import com.example.cw_weather_forecast.data.repository.findNearestToNow
 import com.example.cw_weather_forecast.domain.model.CityWeather
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import retrofit2.HttpException
 
 class CityListViewModel(
     application: Application
@@ -50,7 +49,6 @@ class CityListViewModel(
                 } else {
                     _uiState.value = CityListUiState.Error("City not found")
                 }
-
             } catch (e: Exception) {
                 _uiState.value = CityListUiState.Error("Request failed")
             }
@@ -97,18 +95,19 @@ class CityListViewModel(
                     longitude = city.longitude
                 )
 
-                if (forecast.isNotEmpty()) {
+                val currentWeather = forecast.findNearestToNow()
+
+                if (currentWeather != null) {
                     result.add(
                         CityWeather(
                             city = city,
-                            temperature = forecast.first().temperature
+                            temperature = currentWeather.temperature
                         )
                     )
                 }
             }
 
             _uiState.value = CityListUiState.Success(result)
-
         } catch (e: Exception) {
             _uiState.value = CityListUiState.Error("No internet connection or failed to load weather")
         }

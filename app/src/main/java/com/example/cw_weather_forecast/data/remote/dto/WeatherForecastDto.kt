@@ -5,6 +5,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class WeatherForecastDto(
+    @SerialName("timezone")
+    val timezone: String,
     @SerialName("hourly")
     val hourly: HourlyDto
 )

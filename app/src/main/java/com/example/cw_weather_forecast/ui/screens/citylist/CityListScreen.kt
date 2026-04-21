@@ -20,10 +20,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 
 @Composable
 fun CityListScreen(
-    onOpenDetails: () -> Unit,
+    onOpenDetails: (String, Double, Double) -> Unit,
     viewModel: CityListViewModel = viewModel()
 ) {
     var cityName by remember {
@@ -58,10 +61,6 @@ fun CityListScreen(
             Text("Add city")
         }
 
-        Button(onClick = onOpenDetails) {
-            Text("Open details")
-        }
-
         when (uiState) {
 
             is CityListUiState.Loading -> {
@@ -80,23 +79,53 @@ fun CityListScreen(
             is CityListUiState.Success -> {
                 val cities = (uiState as CityListUiState.Success).cities
 
-                LazyColumn (
+                LazyColumn(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(cities) { cityWeather ->
-                        Row(
+                        Card(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                         ) {
-                            Text("${cityWeather.city.name}: ${cityWeather.temperature}°C")
-
-                            Button(
-                                onClick = {
-                                    viewModel.deleteCity(cityWeather.city.name)
-                                }
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Text("Delete")
+                                Text(
+                                    text = cityWeather.city.name,
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+
+                                Text(
+                                    text = "${cityWeather.temperature}°C",
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Button(
+                                        onClick = {
+                                            onOpenDetails(
+                                                cityWeather.city.name,
+                                                cityWeather.city.latitude,
+                                                cityWeather.city.longitude
+                                            )
+                                        }
+                                    ) {
+                                        Text("Details")
+                                    }
+
+                                    Button(
+                                        onClick = {
+                                            viewModel.deleteCity(cityWeather.city.name)
+                                        }
+                                    ) {
+                                        Text("Delete")
+                                    }
+                                }
                             }
                         }
                     }
