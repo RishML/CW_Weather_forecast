@@ -1,10 +1,10 @@
 package com.example.cw_weather_forecast.ui.screens.citylist
 
-import android.app.Application
 import android.util.Log
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.cw_weather_forecast.WeatherApp
+import com.example.cw_weather_forecast.data.repository.CityRepository
+import com.example.cw_weather_forecast.data.repository.WeatherRepository
 import com.example.cw_weather_forecast.data.repository.findNearestToNow
 import com.example.cw_weather_forecast.domain.model.CityWeather
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,13 +12,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class CityListViewModel(
-    application: Application
-) : AndroidViewModel(application) {
-
-    private val appContainer = (application as WeatherApp).appContainer
-
-    private val cityRepository = appContainer.cityRepository
-    private val weatherRepository = appContainer.weatherRepository
+    private val cityRepository: CityRepository,
+    private val weatherRepository: WeatherRepository
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow<CityListUiState>(CityListUiState.Loading)
     val uiState: StateFlow<CityListUiState> = _uiState

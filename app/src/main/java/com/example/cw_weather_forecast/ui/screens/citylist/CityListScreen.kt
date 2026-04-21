@@ -1,6 +1,8 @@
 package com.example.cw_weather_forecast.ui.screens.citylist
 
+import android.app.Activity
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,7 +13,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,36 +23,39 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.cw_weather_forecast.R
-import android.app.Activity
-import androidx.compose.ui.platform.LocalContext
+import com.example.cw_weather_forecast.WeatherApp
 import com.example.cw_weather_forecast.data.local.LanguageManager
-import androidx.compose.foundation.layout.Box
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.ui.Alignment
-import androidx.compose.material3.OutlinedButton
 
 @Composable
 fun CityListScreen(
-    onOpenDetails: (String, Double, Double) -> Unit,
-    viewModel: CityListViewModel = viewModel()
+    onOpenDetails: (String, Double, Double) -> Unit
 ) {
     var cityName by remember {
         mutableStateOf("")
     }
 
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
     val context = LocalContext.current
-    val currentLang = LanguageManager.getSavedLanguage(context)
+    val appContainer = (context.applicationContext as WeatherApp).appContainer
 
+    val viewModel: CityListViewModel = viewModel(
+        factory = CityListViewModelFactory(
+            cityRepository = appContainer.cityRepository,
+            weatherRepository = appContainer.weatherRepository
+        )
+    )
+
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val currentLang = LanguageManager.getSavedLanguage(context)
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
