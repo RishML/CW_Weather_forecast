@@ -3,6 +3,7 @@ package com.example.cw_weather_forecast.data.repository
 import com.example.cw_weather_forecast.data.local.dao.CityDao
 import com.example.cw_weather_forecast.data.remote.api.CityApi
 import com.example.cw_weather_forecast.domain.model.City
+import java.util.Locale
 
 class CityRepository(
     private val cityApi: CityApi,
@@ -20,7 +21,13 @@ class CityRepository(
             return null
         }
 
-        return cities.first().toDomain()
+        val normalizedInput = cityName.trim().lowercase(Locale.getDefault())
+
+        val exactMatch = cities.firstOrNull { cityDto ->
+            cityDto.name.trim().lowercase(Locale.getDefault()) == normalizedInput
+        }
+
+        return exactMatch?.toDomain()
     }
 
     suspend fun getSavedCities(): List<City> {
