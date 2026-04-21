@@ -4,11 +4,7 @@ import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.cw_weather_forecast.BuildConfig
-import com.example.cw_weather_forecast.data.local.DatabaseFactory
-import com.example.cw_weather_forecast.data.remote.api.RetrofitFactory
-import com.example.cw_weather_forecast.data.repository.CityRepository
-import com.example.cw_weather_forecast.data.repository.WeatherRepository
+import com.example.cw_weather_forecast.WeatherApp
 import com.example.cw_weather_forecast.data.repository.findNearestToNow
 import com.example.cw_weather_forecast.domain.model.CityWeather
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,17 +15,10 @@ class CityListViewModel(
     application: Application
 ) : AndroidViewModel(application) {
 
-    private val cityDao = DatabaseFactory.getDatabase(application).cityDao()
+    private val appContainer = (application as WeatherApp).appContainer
 
-    private val cityRepository = CityRepository(
-        cityApi = RetrofitFactory.createCityApi(),
-        cityDao = cityDao,
-        apiKey = BuildConfig.API_NINJAS_KEY
-    )
-
-    private val weatherRepository = WeatherRepository(
-        weatherApi = RetrofitFactory.createWeatherApi()
-    )
+    private val cityRepository = appContainer.cityRepository
+    private val weatherRepository = appContainer.weatherRepository
 
     private val _uiState = MutableStateFlow<CityListUiState>(CityListUiState.Loading)
     val uiState: StateFlow<CityListUiState> = _uiState
@@ -66,6 +55,10 @@ class CityListViewModel(
         }
     }
 
+    fun retry() {
+        loadSavedCities()
+    }
+
     private fun loadSavedCities() {
         viewModelScope.launch {
             try {
@@ -74,10 +67,6 @@ class CityListViewModel(
                 Log.e("CityListViewModel", "Load error", e)
             }
         }
-    }
-
-    fun retry() {
-        loadSavedCities()
     }
 
     private suspend fun loadCitiesWithWeather() {

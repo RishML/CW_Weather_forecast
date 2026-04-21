@@ -21,4 +21,6 @@
     <string name="temperature_celsius">%1$.1f°C</string>
 
     <string name="retry">Retry</string>
+
+    <string name="forecast_date">Date: %1$s</string>
 </resources>

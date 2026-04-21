@@ -1,6 +1,7 @@
 package com.example.cw_weather_forecast.ui.screens.details
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -9,6 +10,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,17 +23,25 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.cw_weather_forecast.R
-import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.CircularProgressIndicator
+import android.app.Application
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.cw_weather_forecast.WeatherApp
 
 @Composable
 fun DetailsScreen(
     cityName: String,
     latitude: Double,
     longitude: Double,
-    onBack: () -> Unit,
-    viewModel: DetailsViewModel = viewModel()
+    onBack: () -> Unit
 ) {
+    val context = LocalContext.current
+    val appContainer = (context.applicationContext as WeatherApp).appContainer
+
+    val viewModel: DetailsViewModel = viewModel(
+        factory = DetailsViewModelFactory(appContainer.weatherRepository)
+    )
+
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(latitude, longitude) {
@@ -96,13 +106,11 @@ fun DetailsScreen(
         is DetailsUiState.Success -> {
             val forecast = (uiState as DetailsUiState.Success).forecast
 
-            val firstDate = forecast.firstOrNull()
-                ?.time
-                ?.substringBefore("T")
-                .orEmpty()
+            val firstDateTime = forecast.firstOrNull()?.time.orEmpty()
+            val firstDate = formatWeatherDate(firstDateTime)
 
             val dayForecast = forecast.filter { weather ->
-                weather.time.substringBefore("T") == firstDate
+                formatWeatherDate(weather.time) == firstDate
             }
 
             LazyColumn(
@@ -131,11 +139,20 @@ fun DetailsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {
-                        Text(
-                            text = stringResource(R.string.hourly_forecast),
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(16.dp)
-                        )
+                        androidx.compose.foundation.layout.Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.hourly_forecast),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+
+                            Text(
+                                text = stringResource(R.string.forecast_date, firstDate),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
                     }
                 }
 
@@ -151,7 +168,7 @@ fun DetailsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(weather.time.substringAfter("T"))
+                            Text(formatWeatherTime(weather.time))
 
                             Text(
                                 text = stringResource(

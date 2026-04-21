@@ -29,10 +29,11 @@ import android.app.Activity
 import androidx.compose.ui.platform.LocalContext
 import com.example.cw_weather_forecast.data.local.LanguageManager
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.ui.Alignment
+import androidx.compose.material3.OutlinedButton
 
 @Composable
 fun CityListScreen(
@@ -48,6 +49,8 @@ fun CityListScreen(
     val context = LocalContext.current
     val currentLang = LanguageManager.getSavedLanguage(context)
 
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
 
     Column(
         modifier = Modifier
@@ -74,8 +77,11 @@ fun CityListScreen(
                     if (cityName.isNotBlank()) {
                         viewModel.addCity(cityName.trim())
                         cityName = ""
+                        keyboardController?.hide()
+                        focusManager.clearFocus()
                     }
-                }
+                },
+                enabled = cityName.isNotBlank()
             ) {
                 Text(stringResource(R.string.add_city))
             }
@@ -186,7 +192,7 @@ fun CityListScreen(
                                         Text(stringResource(R.string.details))
                                     }
 
-                                    Button(
+                                    OutlinedButton(
                                         onClick = {
                                             viewModel.deleteCity(cityWeather.city.name)
                                         }

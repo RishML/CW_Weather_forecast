@@ -3,17 +3,14 @@ package com.example.cw_weather_forecast.ui.screens.details
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.cw_weather_forecast.data.remote.api.RetrofitFactory
 import com.example.cw_weather_forecast.data.repository.WeatherRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-class DetailsViewModel : ViewModel() {
-
-    private val weatherRepository = WeatherRepository(
-        weatherApi = RetrofitFactory.createWeatherApi()
-    )
+class DetailsViewModel(
+    private val weatherRepository: WeatherRepository
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow<DetailsUiState>(DetailsUiState.Loading)
     val uiState: StateFlow<DetailsUiState> = _uiState
